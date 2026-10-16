@@ -1,0 +1,23 @@
+{
+  "source": "fadeawayworld",
+  "url": "https://fadeawayworld.net/projecting-stats-for-the-top-15-nba-rookies-in-2026-27",
+  "captured": "2026-10-16",
+  "note": "Percentages are 0-1. minutes null = not stated by the source. FT%, 3PM and turnovers are not published and are estimated by the importer.",
+  "players": [
+    {"name":"AJ Dybantsa","minutes":32,"pts":19.2,"reb":6.1,"ast":3.3,"stl":1.1,"blk":0.7,"fg_pct":0.458,"fg3_pct":0.329},
+    {"name":"Darryn Peterson","minutes":null,"pts":18.4,"reb":4.2,"ast":3.1,"stl":1.2,"blk":0.4,"fg_pct":0.437,"fg3_pct":0.368},
+    {"name":"Cameron Boozer","minutes":31,"pts":17.6,"reb":8.7,"ast":3.6,"stl":1.0,"blk":0.7,"fg_pct":0.504,"fg3_pct":0.351},
+    {"name":"Caleb Wilson","minutes":28,"pts":15.3,"reb":7.2,"ast":2.3,"stl":1.0,"blk":1.4,"fg_pct":0.492,"fg3_pct":0.268},
+    {"name":"Keaton Wagler","minutes":24,"pts":12.6,"reb":3.7,"ast":3.4,"stl":0.8,"blk":0.3,"fg_pct":0.432,"fg3_pct":0.365},
+    {"name":"Mikel Brown Jr.","minutes":26,"pts":13.8,"reb":3.0,"ast":4.8,"stl":1.0,"blk":0.2,"fg_pct":0.411,"fg3_pct":0.342},
+    {"name":"Darius Acuff Jr.","minutes":30,"pts":17.2,"reb":2.9,"ast":5.6,"stl":0.9,"blk":0.2,"fg_pct":0.436,"fg3_pct":0.362},
+    {"name":"Kingston Flemings","minutes":20,"pts":7.4,"reb":2.8,"ast":3.7,"stl":1.0,"blk":0.2,"fg_pct":0.441,"fg3_pct":0.358},
+    {"name":"Morez Johnson Jr.","minutes":18,"pts":7.2,"reb":5.0,"ast":1.1,"stl":0.7,"blk":1.0,"fg_pct":0.578,"fg3_pct":0.275},
+    {"name":"Brayden Burries","minutes":25,"pts":12.4,"reb":4.1,"ast":2.8,"stl":1.1,"blk":0.2,"fg_pct":0.448,"fg3_pct":0.367},
+    {"name":"Yaxel Lendeborg","minutes":25,"pts":11.8,"reb":6.2,"ast":3.1,"stl":1.1,"blk":0.9,"fg_pct":0.486,"fg3_pct":0.359},
+    {"name":"Aday Mara","minutes":14,"pts":6.4,"reb":4.5,"ast":1.3,"stl":0.3,"blk":1.3,"fg_pct":0.635,"fg3_pct":0.200},
+    {"name":"Nate Ament","minutes":22,"pts":9.6,"reb":4.8,"ast":1.8,"stl":0.7,"blk":0.7,"fg_pct":0.414,"fg3_pct":0.328},
+    {"name":"Hannes Steinbach","minutes":19,"pts":5.6,"reb":6.3,"ast":1.2,"stl":0.6,"blk":0.7,"fg_pct":0.536,"fg3_pct":0.308},
+    {"name":"Cameron Carr","minutes":17,"pts":7.8,"reb":2.6,"ast":1.3,"stl":0.6,"blk":0.5,"fg_pct":0.447,"fg3_pct":0.356}
+  ]
+}

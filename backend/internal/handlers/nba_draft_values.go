@@ -35,6 +35,10 @@ type nbaDraftPlayer struct {
 	FantasyValue float64 `json:"fantasy_value"`
 	// Minutes is DARKO's projected minutes per game.
 	Minutes float64 `json:"minutes"`
+	// ProjectionSource is where this player's stat line came from: "darko",
+	// "comps", or "external" (a published outlook, used for rookies DARKO
+	// doesn't cover yet — see nba_rookie_projections).
+	ProjectionSource string `json:"projection_source"`
 	// CompCount is retained for API compatibility; DARKO is not comp-based.
 	CompCount    int     `json:"comp_count"`
 	VOR          float64 `json:"vor"`
@@ -358,12 +362,25 @@ func (h *Handler) GetNBADraftValues(w http.ResponseWriter, r *http.Request) {
 			dp.Minutes = d.minutes
 			rawByPlayer[dp.ESPNID] = d.perGame()
 		}
+		dp.ProjectionSource = source
 		players = append(players, dp)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return
+	}
+
+	// Rookies have no DARKO row until they play a game, so DARKO's pool would
+	// leave the whole incoming class off the board. Add any with an external
+	// projection (cmd/project-nba -import-rookies) that DARKO doesn't cover.
+	if source == nbaSourceDarko {
+		rookies, err := h.loadNBARookieProjections(ctx, season, rawByPlayer)
+		if err != nil {
+			respondError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		players = append(players, rookies...)
 	}
 
 	// Mean/stdev come from the draftable pool — the top
@@ -684,10 +701,45 @@ func (h *Handler) attachNBAConsensusValues(ctx context.Context, season int, play
 	}
 }
 
+// loadNBARookieProjections returns externally projected rookies that have no
+// DARKO row for the season, filling rawByPlayer with their per-game lines.
+func (h *Handler) loadNBARookieProjections(ctx context.Context, season int, rawByPlayer map[string]nbaDarkoStats) ([]nbaDraftPlayer, error) {
+	rows, err := h.db.Query(ctx, `
+		SELECT r.espn_id, p.name, p.position, COALESCE(p.team, ''), COALESCE(p.headshot_url, ''),
+		       r.minutes, r.points, r.rebounds, r.assists, r.steals, r.blocks, r.turnovers, r.three_pm,
+		       r.fgm, r.fga, r.ftm, r.fta
+		FROM nba_rookie_projections r
+		JOIN nba_players p ON p.espn_id = r.espn_id
+		WHERE r.season = $1 AND p.position = ANY($2)
+		  AND NOT EXISTS (SELECT 1 FROM nba_darko_projections d WHERE d.espn_id = r.espn_id AND d.season = r.season)
+	`, season, nbaPositions)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []nbaDraftPlayer
+	for rows.Next() {
+		var dp nbaDraftPlayer
+		var s nbaDarkoStats
+		if err := rows.Scan(&dp.ESPNID, &dp.Name, &dp.Position, &dp.Team, &dp.HeadshotURL,
+			&dp.Minutes, &s.points, &s.rebounds, &s.assists, &s.steals, &s.blocks, &s.turnovers, &s.threePM,
+			&s.fgm, &s.fga, &s.ftm, &s.fta); err != nil {
+			return nil, err
+		}
+		dp.ProjectionSource = nbaSourceExternal
+		rawByPlayer[dp.ESPNID] = s
+		out = append(out, dp)
+	}
+	return out, rows.Err()
+}
+
 // Projection sources GetNBADraftValues can price from (?source=).
 const (
 	nbaSourceDarko = "darko" // default
 	nbaSourceComps = "comps" // homegrown comp-based nba_projections
+	// nbaSourceExternal tags per-player rows built from a published outlook
+	// (rookies); never a valid ?source= value.
+	nbaSourceExternal = "external"
 )
 
 // nbaCompsPoolSQL loads the comp-based batch projections (cmd/project-nba

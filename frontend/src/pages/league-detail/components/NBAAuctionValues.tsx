@@ -229,7 +229,9 @@ export function NBAAuctionValues({ leagueId, season, onSelectPlayer }: Props) {
                         <TableCell colSpan={11} className="py-3">
                           <div className="pl-7 mb-3">
                             <div className="text-xs text-muted-foreground mb-1.5">
-                              DARKO projection, per game
+                              {p.projection_source === 'external'
+                                ? 'Rookie — external outlook, per game (3PM, turnovers and FT% estimated; no DARKO data yet)'
+                                : 'DARKO projection, per game'}
                               {p.minutes > 0 && <> · <span className="font-mono text-foreground">{p.minutes.toFixed(1)}</span> min</>}
                               {' '}· z-score vs. the draftable pool
                               <span className="ml-2">

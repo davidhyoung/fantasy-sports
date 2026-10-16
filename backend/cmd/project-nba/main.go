@@ -62,6 +62,7 @@ func main() {
 	importConsensus := flag.String("import-consensus", "", "path to a consensus rankings JSON file to import")
 	doConsensusDiff := flag.Bool("consensus-diff", false, "diff our projections' rank against imported consensus")
 	importDarkoPath := flag.String("import-darko", "", "path to a DARKO projections JSON snapshot to import for -season (see darko.go)")
+	importRookiesPath := flag.String("import-rookies", "", "path to an external rookie projections JSON file to import for -season (see rookies.go)")
 	importDarkoExtrasPath := flag.String("import-darko-extras", "", "path to a DARKO comps/trend JSON file to attach to -season's imported projections")
 	importSalaries := flag.String("import-nba-salaries", "", "path to a league-scoped historical salary JSON file to import (requires -league-id)")
 	leagueID := flag.Int64("league-id", 0, "league id for -import-nba-salaries (salary is league-internal, not external market data)")
@@ -114,6 +115,13 @@ func main() {
 		}
 	}
 
+	if *importRookiesPath != "" {
+		ranAnything = true
+		log.Printf("importing rookie projections for season %d from %s…", *season, *importRookiesPath)
+		if err := importRookies(ctx, pool, *importRookiesPath, *season); err != nil {
+			log.Fatalf("import-rookies: %v", err)
+		}
+	}
 	if *importDarkoExtrasPath != "" {
 		ranAnything = true
 		log.Printf("attaching DARKO comps/trend for season %d from %s…", *season, *importDarkoExtrasPath)
@@ -158,7 +166,7 @@ func main() {
 	}
 
 	if !ranAnything {
-		log.Fatal("nothing to do — pass -project, -import-consensus, -import-darko, -import-darko-extras, -consensus-diff, -backtest, and/or -autotune")
+		log.Fatal("nothing to do — pass -project, -import-consensus, -import-darko, -import-darko-extras, -import-rookies, -consensus-diff, -backtest, and/or -autotune")
 	}
 	log.Println("done")
 }

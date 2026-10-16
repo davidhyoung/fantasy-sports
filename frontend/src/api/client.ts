@@ -679,6 +679,8 @@ export interface NBADraftPlayer {
   comp_count: number
   /** Projected minutes per game (DARKO source only; 0 for comps). */
   minutes: number
+  /** "external" = a published outlook for a rookie DARKO doesn't cover yet. */
+  projection_source: 'darko' | 'comps' | 'external'
   vor: number
   auction_value: number
   overall_rank: number

@@ -63,3 +63,14 @@ enough to read in under a minute.
 - Also this session: `useTableSort` fixed (one click = one direction, second click toggles), and
   the NBA auction board's expanded rows show DARKO per-game stats + z-scores.
 - **Not yet deployed.** Prod needs migration 000041 + the extras import BEFORE pushing. Local only so far.
+
+## 2026-10-16 — Rookies on the NBA auction board
+- Cause of the gap: DARKO publishes no row for a player until their first game, and rookies have no
+  history for the comp pipeline, so the 2026 class (already in `nba_players`) was unpriced.
+- Fix: `nba_rookie_projections` (migration 000042) + `-import-rookies`. Anchor is Fadeaway World's
+  top-15 per-game lines (`cmd/project-nba/testdata/rookies/fadeaway_2026-10-16.json`); missing
+  categories are estimated (position-based 3PA/min and FT%, FTA = 0.22×pts, turnovers from pts/ast;
+  Peterson's minutes assumed 29). Cross-check vs. Rotowire Yahoo ADP: Boozer/Wilson/Dybantsa/Peterson
+  order holds; Acuff (ADP ~110) prices at $1 because of FG% and turnovers in 9-cat.
+- Picks 16-60 are unpriced (no source). Replace a rookie's row automatically once DARKO has one.
+- Deploy: needs migration 000042 + `-import-rookies` on prod BEFORE pushing the backend.
