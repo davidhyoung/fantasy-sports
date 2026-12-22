@@ -63,7 +63,7 @@ rank-based among rostered players.
 Everything above this point is `analysis.go`'s **Yahoo**-sourced engine
 (`RankByCategories`) — it only ever runs for a Yahoo-synced NBA league, reading stats
 from Yahoo's own period-stat API. **Native NBA leagues** (non-Yahoo, ESPN-box-score-
-backed — see `CLAUDE.md`'s "Native NBA leagues" section) use a completely separate,
+backed — see `docs/reference/native-leagues.md`'s "Native NBA leagues" section) use a completely separate,
 simpler ranking path that this file previously didn't distinguish from the one above —
 worth being explicit about, since the two differ in real ways, not just data source:
 

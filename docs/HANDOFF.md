@@ -11,8 +11,8 @@ _Last updated: 2026-10-14_
 
 ## Why this file exists
 
-`CLAUDE.md` is the stable architecture reference (routes, handler map, patterns) —
-it shouldn't have to double as a status log. `PLAN.md` is the frozen original design
+`CLAUDE.md` has the rules and says where to look; `docs/reference/` is the stable
+architecture reference (routes, handler map, patterns). They shouldn't have to double as a status log. `PLAN.md` is the frozen original design
 doc (1 commit, unmaintained since). `.claude/plans/*.md` are per-initiative logs,
 each with its own detail level and update cadence. This file is the one place to
 check what's actually in flight right now, and where to look for the detail.

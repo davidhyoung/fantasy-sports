@@ -18,7 +18,7 @@ NFL prices off fantasy *points*, a single number every league agrees on once the
 pointing system is fixed. NBA category leagues don't have that — value is a **z-score
 sum across up to 9 roto categories**, and *which categories count is a per-league
 setting* (`league_settings.scoring` is a `{category: 0|1}` inclusion map — see
-`CLAUDE.md`'s "Native NBA leagues" section). A league that turns off `turnovers` or
+`docs/reference/native-leagues.md`'s "Native NBA leagues" section). A league that turns off `turnovers` or
 `ft_pct` genuinely values players differently, so the dollar board has to be recomputed
 per-league, not read off a single universal number the way NFL's PPR/half/standard
 totals are. This is why `GetNBADraftValues` can't just read the stored
