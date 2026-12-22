@@ -62,4 +62,5 @@ enough to read in under a minute.
   in `NBAPlayerDetailPanel.tsx` renders it above Historical Comparisons.
 - Also this session: `useTableSort` fixed (one click = one direction, second click toggles), and
   the NBA auction board's expanded rows show DARKO per-game stats + z-scores.
-- **Not yet deployed.** Prod needs migration 000041 + the extras import BEFORE pushing. Local only so far.
+- **Deployed.** Checked on the live site 2026-12-22: the player endpoint returns `darko` with comps
+  and trend, so production has migration 000041 and the extras import.
