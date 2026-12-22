@@ -11,8 +11,8 @@ _Last updated: 2026-10-14_
 
 ## Why this file exists
 
-`CLAUDE.md` is the stable architecture reference (routes, handler map, patterns) —
-it shouldn't have to double as a status log. `PLAN.md` is the frozen original design
+`CLAUDE.md` has the rules and says where to look; `docs/reference/` is the stable
+architecture reference (routes, handler map, patterns). They shouldn't have to double as a status log. `PLAN.md` is the frozen original design
 doc (1 commit, unmaintained since). `.claude/plans/*.md` are per-initiative logs,
 each with its own detail level and update cadence. This file is the one place to
 check what's actually in flight right now, and where to look for the detail.
@@ -62,4 +62,5 @@ enough to read in under a minute.
   in `NBAPlayerDetailPanel.tsx` renders it above Historical Comparisons.
 - Also this session: `useTableSort` fixed (one click = one direction, second click toggles), and
   the NBA auction board's expanded rows show DARKO per-game stats + z-scores.
-- **Not yet deployed.** Prod needs migration 000041 + the extras import BEFORE pushing. Local only so far.
+- **Deployed.** Checked on the live site 2026-12-22: the player endpoint returns `darko` with comps
+  and trend, so production has migration 000041 and the extras import.

@@ -14,7 +14,7 @@ rows, no coherent per-team logic). This import replaced all of it.
 
 - **12 team-defense picks are dropped.** `league_rosters.gsis_id` has a foreign key
   to `nfl_players`, which has no rows for team defenses — the native roster model
-  has no DEF support anywhere (see `CLAUDE.md`'s native-leagues scope cuts). The
+  has no DEF support anywhere (see the scope cuts in `docs/reference/native-leagues.md`). The
   defense picks are preserved in `dynasty-2026-draft.md` for the record but aren't
   represented in the app.
 - **Fresh auction picks (draft slots 1–160) get 1-year contracts.** The pick list

@@ -152,7 +152,7 @@ the market considers elite. The dollar figure is what makes it actionable: it's 
 mistake if we're wrong, 10% of a $200 budget. Skattebo (once the largest gap in the
 dataset — RB6 on a $66 valuation against a consensus RB18 read) is now within a
 rounding error of the market after the short-season shrinkage fix (`docs/algorithm-review.md`
-§6, CLAUDE.md's "Short-season shrinkage" entry) — the auction-value gap tracking the
+§6, `docs/reference/data-pipelines.md`'s "Short-season shrinkage" entry) — the auction-value gap tracking the
 rank gap down is itself a sign the two fixes are consistent with each other.
 
 ## How to validate it's working
