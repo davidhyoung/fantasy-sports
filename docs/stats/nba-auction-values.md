@@ -53,8 +53,9 @@ fantasyValue(p)      = Σ z(p, cat) over cat where included(cat)
 in for `points`:
 
 ```
-replacement[pos]  = fantasyValue of the player at index (dedicated_slots[pos] + util_claims[pos]) × teams
+replacement[pos]  = fantasyValue of the player at index dedicated_slots[pos] × teams + shared_claims[pos]
                     in that position, sorted by fantasyValue descending
+                    (shared_claims = UTIL + BN + IR spots, filled position-blind by value)
 VOR(p)            = max(0, fantasyValue(p) − replacement[pos(p)])
 rosterSpots        = teams × Σ(G, F, C, UTIL, BN, IR slot counts)
 surplus            = teams × budget − rosterSpots
@@ -72,18 +73,30 @@ league (`UTIL: 2`): the two UTIL slots per team (24 league-wide) split 16 to `G`
 `F`, 4 to `C` based on that league's actual player values — a different league's talent
 distribution would split differently, which is the point.
 
+**Bench and IR count toward replacement (fixed October 2026).** After UTIL, every `BN`
+and `IR` spot is filled the same position-blind greedy way, so replacement sits at
+roughly the `teams × Σslots`th player — the same population the `$1`-per-spot reserve
+below is taken for. Originally replacement used starting slots only (G/F/C + UTIL),
+which in a 12-team league with 7 starters + 3 BN + 1 IR split the *entire* surplus among
+the top ~84 players while the reserve still assumed 132 drafted: the board ran
+$102 → ~$7 and then fell straight to $1 for every bench-caliber player, with nothing at
+$2–6. Real auctions in that league pay roughly $64 at #1, $42 at #10, $20 at #45, $10
+at #75, $6 at #100 — value runs through the bench. NFL's `draft_values.go` still uses a
+starters-only threshold; this is NBA-specific. Tiers use the (now full-roster) threshold
+directly as their draftable range rather than NFL's starters × 1.5.
+
 **No age multiplier.** NFL's auction value applies an age-based draft multiplier
 (`internal/aging`, NFL-specific prime-years curves). There's no NBA equivalent in this
 codebase, so NBA auction values skip this step entirely rather than force-fit an
 NFL-shaped aging curve onto a different sport.
 
 **Compression exponent.** Reuses NFL's empirically-tuned `0.75` as a starting point —
-unvalidated against real NBA auction-room behavior (no equivalent "observed ceiling"
-research has been done for NBA). The computed top price in a real local league (12
-teams, $200, all 9 categories) landed at $101 for the consensus #1 overall, which is in
-the range real NBA auction drafts actually pay for a top player in that shape of
-league — a reasonable first anchor, but the constant itself has no NBA-specific
-derivation yet.
+unvalidated against real NBA auction-room behavior (no backtest against real auction
+results yet). With bench-inclusive replacement, the real local league (12 teams, $200,
+all 9 categories, 11 roster spots) prices #1/#10/#45/#75/#100 at $66/$34/$21/$15/$10
+against observed ~$64/$42/$20/$10/$6 — the top and middle land, but the curve is a bit
+flatter than the room (low at #10, high past #75), which a larger exponent would
+steepen. Not changed without a backtest.
 
 ### Consensus value: our curve, the market's rank — joined through our own position
 
@@ -118,19 +131,19 @@ on), read live from `GET /api/leagues/{id}/draft-values-nba?season=2026`:
 
 | Player | Pos | Our rank | Our $ | Cons $ | Edge |
 |---|---|---|---|---|---|
-| Victor Wembanyama | F | 1 | $101 | $101 | $0 |
-| Nikola Jokic | C | 2 | $84 | $84 | $0 |
-| Shai Gilgeous-Alexander | G | 3 | $68 | $68 | $0 |
-| Luka Doncic | G | 4 | $67 | $67 | $0 |
-| Tyrese Maxey | G | 5 | $66 | $49 | **+$17** |
-| Kawhi Leonard | F | 6 | $63 | $35 | **+$28** |
+| Victor Wembanyama | F | 1 | $66 | $66 | $0 |
+| Nikola Jokic | C | 2 | $61 | $61 | $0 |
+| Kawhi Leonard | F | 3 | $47 | $29 | **+$18** |
+| Shai Gilgeous-Alexander | G | 4 | $46 | $46 | $0 |
+| Cooper Flagg | F | 5 | $46 | $37 | **+$9** |
+| Luka Doncic | G | 6 | $37 | $37 | $0 |
 
-The top four land exactly on the market's own number — our board and the external
-consensus agree both on who's elite and on how much elite costs here. Maxey and
-Leonard are where the two disagree: we'd pay $17–28 more than the market's ranking
-implies, a bargain if our model is right about their category profile, a mistake if
-the market's caution (age/injury-history priced in for Leonard, a step below superstar
-for Maxey) is the one to trust.
+(DARKO source, after the October 2026 bench-inclusive replacement fix.) Where our rank
+and the market's agree, the derived consensus lands exactly on our number — the curve
+is shared, only the rank differs. Leonard and Flagg are where the two disagree: we'd
+pay $9–18 more than the market's ranking implies, a bargain if our model is right about
+their category profile, a mistake if the market's caution (age/injury history for
+Leonard, rookie-year uncertainty for Flagg) is the one to trust.
 
 **Category sensitivity, same league, `?scoring=points:1,rebounds:1,assists:1,` (all
 else `0`):** the #1 overall player changes from Wembanyama to Jokic — his elite
@@ -174,7 +187,10 @@ flags being read and ignored.
   `null` and `auction_value` is unaffected.
 - **Budget-pool check:** summing `auction_value` over the top `Σslots × teams` players
   (the ones who'd actually fill a roster spot) lands within a few dollars of
-  `teams × budget` — $2,394 vs. a $2,400 pool in the worked-example league above.
+  `teams × budget` — $2,401 vs. a $2,400 pool in the worked-example league above.
+- **No-cliff check:** in that league exactly `Σslots × teams` (132) players price above
+  $1, with a continuous run through $2–6 at the bottom; if only ~`starters × teams` clear
+  $1 and nothing sits at $2–6, replacement has regressed to starters-only.
   Summing the *whole* evaluated pool (hundreds of $1-floor players who'd never
   actually be drafted) overshoots, same documented NFL caveat.
 - **Category-sensitivity check:** changing `?scoring=` measurably reorders the board
