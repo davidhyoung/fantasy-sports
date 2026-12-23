@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { PlayerAvatar } from '@/components/ui/table-helpers'
 import { SelectControl } from '@/components/ui/filter-chip'
 import {
-  assignLeagueRoster, getLeagueFreeAgents, useLeagueDraftPick,
+  assignLeagueRoster, getLeagueFreeAgents, spendLeagueDraftPick,
   type Team, type FreeAgent,
 } from '@/api/client'
 import { keys } from '@/api/queryKeys'
@@ -62,8 +62,8 @@ export function PlayerAssignForm(props: Props | PickProps) {
     mutationFn: () => {
       if (props.mode === 'pick') {
         // Salary and contract length are derived server-side from the
-        // pick's own draft slot (the rookie scale) — see useLeagueDraftPick.
-        return useLeagueDraftPick(leagueId, props.pickId, { gsis_id: selected!.gsis_id, slot })
+        // pick's own draft slot (the rookie scale) — see spendLeagueDraftPick.
+        return spendLeagueDraftPick(leagueId, props.pickId, { gsis_id: selected!.gsis_id, slot })
       }
       const years = yearToYear ? null : yearsTotal
       return assignLeagueRoster(leagueId, {

@@ -251,7 +251,7 @@ export default function PlayerDetailBody({ gsisId, leagueId }: PlayerDetailBodyP
       {data.contract && <ContractCard contract={data.contract} />}
 
       {/* ── Player Grade ── */}
-      <GradeCard grades={grades} positionGroup={player.position_group} />
+      {grades.length > 0 && <GradeCard grades={grades} positionGroup={player.position_group} />}
 
       {/* ── Situational context (renders nothing when there are no notes) ── */}
       <SituationalNotes notes={notes ?? []} />

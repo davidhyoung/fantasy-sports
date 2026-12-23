@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { NFLPlayerGradeSeason } from '@/api/client'
 
 interface Props {
+  /** Must not be empty — the caller skips the card when there are no grades. */
   grades: NFLPlayerGradeSeason[]
   positionGroup: string
 }
@@ -69,8 +70,6 @@ const SUB_SCORES: { key: keyof Pick<NFLPlayerGradeSeason, 'production' | 'effici
 ]
 
 export default function GradeCard({ grades }: Props) {
-  if (grades.length === 0) return null
-
   // grades arrive sorted DESC (most recent first)
   const [selectedSeason, setSelectedSeason] = useState(grades[0].season)
   const selected = grades.find(g => g.season === selectedSeason) ?? grades[0]

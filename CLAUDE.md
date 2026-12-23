@@ -66,10 +66,23 @@ go test ./internal/handlers/... -run TestHealthHandler
 
 ### Frontend (`cd frontend`)
 
+Yarn 4.12.0 is committed in `frontend/.yarn/releases/` and `.yarnrc.yml` points at it.
+Any `yarn` on your PATH hands over to it, so you need one only as a launcher:
+
+```bash
+npm install -g yarn        # once per machine, if `yarn` isn't found (Yarn 1 is fine)
+yarn --version             # in frontend/: must print 4.12.0
+yarn install --immutable   # install exactly what yarn.lock says
+```
+
+Can't install globally? Use `node .yarn/releases/yarn-4.12.0.cjs` in place of `yarn`.
+Needs Node 20.9 or newer. Don't add `packageManager` to `package.json`: Yarn 1 without
+Corepack (GitHub's runner) may refuse to run.
+
 ```bash
 yarn dev           # Vite dev server on :5173 (proxies /api and /auth to :8080)
 yarn build         # tsc + vite build → dist/
-yarn lint          # eslint
+yarn lint          # eslint; must end with 0 errors (warnings are known)
 ```
 
 ### Full stack (Docker)
