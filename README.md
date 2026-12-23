@@ -132,6 +132,8 @@ go test ./internal/handlers/... -run TestHealthHandler
 ### Frontend (`cd frontend`)
 
 ```bash
+npm install -g yarn        # once, if you have no `yarn`; the repo's pinned 4.12.0 takes over
+yarn install --immutable
 yarn dev           # Vite dev server on :5173 (proxies /api and /auth to :8080)
 yarn build         # tsc + vite build → dist/
 yarn lint          # eslint

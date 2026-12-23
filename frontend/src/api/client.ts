@@ -932,7 +932,7 @@ export const generateLeagueDraftPicks = (leagueId: number, season?: number, roun
 // draft slot (the rookie scale) — not sent here. A fixed, knowable-in-advance
 // price is the point of trading a pick before it's known who gets drafted
 // with it; see backend rookie_scale.go.
-export const useLeagueDraftPick = (
+export const spendLeagueDraftPick = (
   leagueId: number,
   pickId: number,
   data: { gsis_id: string; slot?: string }

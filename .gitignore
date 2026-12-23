@@ -9,6 +9,10 @@ backend/projections
 frontend/node_modules/
 frontend/dist/
 
+# Yarn: commit only the pinned release
+frontend/.yarn/*
+!frontend/.yarn/releases/
+
 # Env
 .env
 

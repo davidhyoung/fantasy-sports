@@ -1149,7 +1149,7 @@ function NBAWikiBody() {
         </p>
         <Formula>
           z(cat) = (value − mean) / stdev{'\n'}
-          score  = Σ z(cat){'  '}<C>// turnovers: −z instead of +z</C>
+          score  = Σ z(cat){'  '}<C>{'// turnovers: −z instead of +z'}</C>
         </Formula>
         <Sub id="nba-baseline">"Average" means the average rostered player</Sub>
         <p className="text-sm leading-relaxed text-muted-foreground">

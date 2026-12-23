@@ -195,7 +195,6 @@ export function NativeDraftPrepTabNBA({ leagueId, active, season, teams, myTeam 
             : statValue(a, sortCol as NBACategory) - statValue(b, sortCol as NBACategory)
       }
       return cmp * dirMul
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     })
   }, [filteredRows, sortCol, sortDir, ranks, statMode, catStats])
 
