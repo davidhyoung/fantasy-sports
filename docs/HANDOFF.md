@@ -1,6 +1,6 @@
 # Handoff — Fantasy Sports
 
-_Last updated: 2026-10-14_
+_Last updated: 2026-12-22_
 
 > **STATUS:** Current focus is the **native leagues** initiative (dynasty-first,
 > keeper/redraft to follow) — Phases 0–4 done for dynasty & redraft, keeper stubbed
@@ -64,3 +64,13 @@ enough to read in under a minute.
   the NBA auction board's expanded rows show DARKO per-game stats + z-scores.
 - **Deployed.** Checked on the live site 2026-12-22: the player endpoint returns `darko` with comps
   and trend, so production has migration 000041 and the extras import.
+
+## 2026-10-16 — Rookies and smoother prices on the NBA auction board
+- Rookies: DARKO publishes no row until a player's first game, so the 2026 class was unpriced.
+  `nba_rookie_projections` (migration 000042) + `-import-rookies` add 15 of them from a published
+  outlook (`cmd/project-nba/testdata/rookies/`), with the categories it doesn't publish estimated.
+- Prices: replacement level now counts bench and IR spots, so values taper through the bench
+  instead of dropping to $1 after the starters. Details for both: `docs/stats/nba-auction-values.md`.
+- Picks 16-60 are unpriced (no source). A rookie switches to DARKO once DARKO has a row for them.
+- **Production needs migration 000042 + `-import-rookies` BEFORE this merges**, or the board's
+  API returns an error. Exact steps are in the pull request for issue #4.

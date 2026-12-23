@@ -33,8 +33,16 @@ type nbaDraftPlayer struct {
 	// FantasyValue is the z-score sum over only the categories this league
 	// scores — the "points" analog that VOR/auction pricing is computed from.
 	FantasyValue float64 `json:"fantasy_value"`
-	// Minutes is DARKO's projected minutes per game.
+	// Minutes is projected minutes per game, from DARKO or a rookie's
+	// external outlook; 0 for the comps source.
 	Minutes float64 `json:"minutes"`
+	// ProjectionSource is where this player's stat line came from: "darko",
+	// "comps", or "external" (a published outlook, used for rookies DARKO
+	// doesn't cover yet — see nba_rookie_projections).
+	ProjectionSource string `json:"projection_source"`
+	// Estimated lists the inputs an external outlook didn't publish and the
+	// importer filled from position defaults. Empty for other sources.
+	Estimated []string `json:"estimated,omitempty"`
 	// CompCount is retained for API compatibility; DARKO is not comp-based.
 	CompCount    int     `json:"comp_count"`
 	VOR          float64 `json:"vor"`
@@ -148,14 +156,24 @@ func parseNBAScoringOverride(raw string) (map[string]float64, bool) {
 // package's Yahoo-flex-string parser (see the plan's Context section for
 // why — "W/R/T"-style abbreviations don't cover G/F/C at all).
 //
+// Unlike NFL, bench (BN) and IR spots count too: after UTIL, they're filled
+// the same position-blind greedy way, so replacement sits at roughly the
+// (teams × total roster size)th player. The auction step reserves $1 for
+// every one of those spots, so a starters-only replacement level split the
+// whole surplus among the starters and floored the entire bench at $1 — a
+// cliff real auctions (which pay real money through the bench) don't show.
+//
 // posGroups must already be sorted descending by value per position.
 func nbaComputeReplacementLevels(posGroups map[string][]float64, slots map[string]int, numTeams int) map[string]nbaReplacementLevel {
 	cursor := map[string]int{}
 	for _, pos := range nbaPositions {
 		cursor[pos] = slots[pos] * numTeams
 	}
-	utilSpots := slots["UTIL"] * numTeams
-	for utilSpots > 0 {
+	// Each spot claims whichever position's next-unclaimed player is best.
+	// UTIL fills before BN/IR so the reported split is still meaningful,
+	// though for a position-blind fill the order doesn't change the result.
+	sharedSpots := (slots["UTIL"] + slots["BN"] + slots["IR"]) * numTeams
+	for sharedSpots > 0 {
 		bestPos := ""
 		bestVal := math.Inf(-1)
 		for _, pos := range nbaPositions {
@@ -169,7 +187,7 @@ func nbaComputeReplacementLevels(posGroups map[string][]float64, slots map[strin
 			break // no eligible candidates left anywhere
 		}
 		cursor[bestPos]++
-		utilSpots--
+		sharedSpots--
 	}
 
 	levels := make(map[string]nbaReplacementLevel, len(nbaPositions))
@@ -358,12 +376,25 @@ func (h *Handler) GetNBADraftValues(w http.ResponseWriter, r *http.Request) {
 			dp.Minutes = d.minutes
 			rawByPlayer[dp.ESPNID] = d.perGame()
 		}
+		dp.ProjectionSource = source
 		players = append(players, dp)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		respondError(w, http.StatusInternalServerError, err.Error())
 		return
+	}
+
+	// Rookies have no DARKO row until they play a game, so DARKO's pool would
+	// leave the whole incoming class off the board. Add any with an external
+	// projection (cmd/project-nba -import-rookies) that DARKO doesn't cover.
+	if source == nbaSourceDarko {
+		rookies, err := h.loadNBARookieProjections(ctx, season, rawByPlayer)
+		if err != nil {
+			respondError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+		players = append(players, rookies...)
 	}
 
 	// Mean/stdev come from the draftable pool — the top
@@ -510,16 +541,19 @@ func (h *Handler) GetNBADraftValues(w http.ResponseWriter, r *http.Request) {
 		players[i].PositionRank = posRanks[players[i].Position]
 	}
 
-	// Tiers within position — draftable range is the starter pool plus a
-	// half, same convention draft_values.go uses, so the replacement-level
-	// tail can't flatten the top of the board.
+	// Tiers within position — draftable range is the full rostered pool
+	// (starters + bench, i.e. the replacement threshold itself). NFL's
+	// draft_values.go uses its starters-only threshold × 1.5 for the same
+	// purpose; NBA's threshold already includes the bench, so it isn't
+	// widened again — that would let the replacement-level tail flatten the
+	// top of the board.
 	byPositionForTiers := map[string][]tiers.Player{}
 	for _, p := range players {
 		byPositionForTiers[p.Position] = append(byPositionForTiers[p.Position], tiers.Player{ID: p.ESPNID, Value: p.FantasyValue})
 	}
 	tierByPlayer := map[string]int{}
 	for pos, group := range byPositionForTiers {
-		draftable := int(math.Ceil(float64(replLevels[pos].Threshold) * 1.5))
+		draftable := replLevels[pos].Threshold
 		for id, tier := range tiers.Assign(group, tiers.Options{Draftable: draftable}) {
 			tierByPlayer[id] = tier
 		}
@@ -684,10 +718,45 @@ func (h *Handler) attachNBAConsensusValues(ctx context.Context, season int, play
 	}
 }
 
+// loadNBARookieProjections returns externally projected rookies that have no
+// DARKO row for the season, filling rawByPlayer with their per-game lines.
+func (h *Handler) loadNBARookieProjections(ctx context.Context, season int, rawByPlayer map[string]nbaDarkoStats) ([]nbaDraftPlayer, error) {
+	rows, err := h.db.Query(ctx, `
+		SELECT r.espn_id, p.name, p.position, COALESCE(p.team, ''), COALESCE(p.headshot_url, ''),
+		       r.minutes, r.points, r.rebounds, r.assists, r.steals, r.blocks, r.turnovers, r.three_pm,
+		       r.fgm, r.fga, r.ftm, r.fta, r.estimated
+		FROM nba_rookie_projections r
+		JOIN nba_players p ON p.espn_id = r.espn_id
+		WHERE r.season = $1 AND p.position = ANY($2)
+		  AND NOT EXISTS (SELECT 1 FROM nba_darko_projections d WHERE d.espn_id = r.espn_id AND d.season = r.season)
+	`, season, nbaPositions)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []nbaDraftPlayer
+	for rows.Next() {
+		var dp nbaDraftPlayer
+		var s nbaDarkoStats
+		if err := rows.Scan(&dp.ESPNID, &dp.Name, &dp.Position, &dp.Team, &dp.HeadshotURL,
+			&dp.Minutes, &s.points, &s.rebounds, &s.assists, &s.steals, &s.blocks, &s.turnovers, &s.threePM,
+			&s.fgm, &s.fga, &s.ftm, &s.fta, &dp.Estimated); err != nil {
+			return nil, err
+		}
+		dp.ProjectionSource = nbaSourceExternal
+		rawByPlayer[dp.ESPNID] = s
+		out = append(out, dp)
+	}
+	return out, rows.Err()
+}
+
 // Projection sources GetNBADraftValues can price from (?source=).
 const (
 	nbaSourceDarko = "darko" // default
 	nbaSourceComps = "comps" // homegrown comp-based nba_projections
+	// nbaSourceExternal tags per-player rows built from a published outlook
+	// (rookies); never a valid ?source= value.
+	nbaSourceExternal = "external"
 )
 
 // nbaCompsPoolSQL loads the comp-based batch projections (cmd/project-nba

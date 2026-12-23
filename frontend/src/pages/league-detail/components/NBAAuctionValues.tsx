@@ -34,6 +34,15 @@ const isPct = (cat: string) => cat === 'fg_pct' || cat === 'ft_pct'
 const fmtStat = (cat: string, v: number) => (isPct(cat) ? v.toFixed(3).replace(/^0/, '') : v.toFixed(1))
 const fmtZ = (z: number) => `${z > 0 ? '+' : ''}${z.toFixed(1)}`
 
+// Which displayed numbers the importer estimated. The attempt volumes (fga/fta)
+// aren't shown on the board, so they're left out of the label.
+function estimatedLabel(p: NBADraftPlayer) {
+  const labels = (p.estimated ?? []).flatMap((f) =>
+    f === 'minutes' ? ['minutes'] : (NBA_CATEGORY_LABELS as Record<string, string>)[f] ?? [],
+  )
+  return labels.length > 0 ? `${labels.join(', ')} estimated; ` : ''
+}
+
 function sourceLabel(source: string) {
   return source
     .split('_')
@@ -229,7 +238,9 @@ export function NBAAuctionValues({ leagueId, season, onSelectPlayer }: Props) {
                         <TableCell colSpan={11} className="py-3">
                           <div className="pl-7 mb-3">
                             <div className="text-xs text-muted-foreground mb-1.5">
-                              DARKO projection, per game
+                              {p.projection_source === 'external'
+                                ? `Rookie, external outlook, per game (${estimatedLabel(p)}no DARKO data yet)`
+                                : 'DARKO projection, per game'}
                               {p.minutes > 0 && <> · <span className="font-mono text-foreground">{p.minutes.toFixed(1)}</span> min</>}
                               {' '}· z-score vs. the draftable pool
                               <span className="ml-2">

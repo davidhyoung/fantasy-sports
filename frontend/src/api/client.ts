@@ -677,8 +677,12 @@ export interface NBADraftPlayer {
   z_scores: NBACategoryEntry[]
   fantasy_value: number
   comp_count: number
-  /** Projected minutes per game (DARKO source only; 0 for comps). */
+  /** Projected minutes per game (DARKO or a rookie's external outlook; 0 for comps). */
   minutes: number
+  /** "external" = a published outlook for a rookie DARKO doesn't cover yet. */
+  projection_source: 'darko' | 'comps' | 'external'
+  /** Inputs the external outlook didn't publish, estimated by the importer. */
+  estimated?: string[]
   vor: number
   auction_value: number
   overall_rank: number
