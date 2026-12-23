@@ -65,7 +65,7 @@ Protected (RequireAuth):
   POST /api/leagues/{id}/scoreboard-nba/score?week=N&season= — commissioner only; freezes that week's per-category roto results
   GET  /api/leagues/{id}/scoreboard-nba?week=N               — category breakdown per team per matchup
   GET  /api/leagues/{id}/standings-nba                       — match record + cumulative category record
-  GET  /api/leagues/{id}/draft-values-nba?season=&budget=&teams=&slots=&scoring= — league-category-weighted auction $ board + derived consensus $ (native NBA only — see docs/stats/nba-auction-values.md)
+  GET  /api/leagues/{id}/draft-values-nba?season=&budget=&teams=&slots=&scoring=&source=darko|comps — league-category-weighted auction $ board + derived consensus $; darko adds rookies from an external outlook (native NBA only — see docs/stats/nba-auction-values.md)
   GET  /api/leagues/{id}/keepers-nba?season=&team_id=         — keeper candidates: every player on last season's league-wide roster, priced as a keeper (see "Native NBA keepers" below)
   POST /api/leagues/{id}/keepers-nba                          — {season, team_id, espn_id}; designates a keeper, cost computed server-side; 409 if already kept or 422 if the team already has 3
   DELETE /api/leagues/{id}/keepers-nba/{espnId}?season=       — un-designates a keeper
